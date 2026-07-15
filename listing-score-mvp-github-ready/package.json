@@ -1,0 +1,14 @@
+{
+  "name": "listing-score-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Amazon listing audit and scoring tool.",
+  "scripts": {
+    "start": "node outputs/listing-score-mvp/server.mjs",
+    "check": "node --check outputs/listing-score-mvp/server.mjs && node --check outputs/listing-score-mvp/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+

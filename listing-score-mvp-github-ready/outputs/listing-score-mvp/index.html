@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Listing 评分诊断系统 MVP</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Listing Audit MVP</p>
+            <h1>Listing 评分诊断</h1>
+          </div>
+          <button id="scoreBtn" class="primary">生成评分</button>
+        </header>
+
+        <section class="panel input-panel">
+          <div class="section-head">
+            <div>
+              <h2>1. 上传素材</h2>
+              <p>把图片放到对应位置；也可以先批量上传，再拖到具体槽位。</p>
+            </div>
+            <div class="upload-actions">
+              <label class="ghost-btn">
+                批量上传
+                <input id="bulkUpload" type="file" accept="image/*" multiple />
+              </label>
+              <label class="ghost-btn">
+                上传文件夹
+                <input id="folderUpload" type="file" accept="image/*" multiple webkitdirectory directory />
+              </label>
+            </div>
+          </div>
+
+          <div class="asset-sections" id="slotGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>2. 标题与五点</h2>
+              <p>只填写产品标题和五点描述；前 5 条建议填写，后 5 条为可选补充。</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="field field-wide">
+              <span>产品标题</span>
+              <textarea id="titleInput" rows="3" placeholder="粘贴 Amazon 标题"></textarea>
+            </label>
+            <div class="field field-wide">
+              <span>五点描述</span>
+              <div id="bulletInputs" class="bullet-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <h2>3. 竞品 Listing</h2>
+              <p>最多放 5 个竞品；每个竞品可填链接，也可上传多张截图，均为可选。</p>
+            </div>
+          </div>
+          <div id="competitors" class="competitors"></div>
+          <div class="competitor-notes">
+            <label class="field">
+              <span>竞品 Listing 信息</span>
+              <textarea id="competitorNotesInput" rows="7" placeholder="可粘贴竞品标题、五点、图片结构、A+模块、差异化卖点，或人工整理的竞品观察。"></textarea>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <aside class="report">
+        <section class="score-card">
+          <div class="score-ring" id="scoreRing">
+            <span id="totalScore">--</span>
+            <small>/100</small>
+          </div>
+          <div>
+            <p class="eyebrow">综合结论</p>
+            <h2 id="verdict">等待评分</h2>
+            <p id="verdictText">上传素材并填写信息后，系统会生成内部标准分和竞品竞争力分。</p>
+          </div>
+        </section>
+
+        <section class="mini-metrics">
+          <div>
+            <span id="internalScore">--</span>
+            <small>内部标准分</small>
+          </div>
+          <div>
+            <span id="competitiveScore">--</span>
+            <small>竞品竞争力分</small>
+          </div>
+        </section>
+
+        <button id="openReportBtn" class="primary report-open-btn" type="button" disabled>查看完整报告</button>
+
+        <section class="panel report-panel compact-panel">
+          <h2>优先修改清单</h2>
+          <div id="actions" class="actions empty">生成评分后显示建议。</div>
+        </section>
+      </aside>
+    </main>
+
+    <section id="reportOverlay" class="report-overlay" aria-hidden="true">
+      <div class="report-page" role="dialog" aria-modal="true" aria-labelledby="fullReportTitle">
+        <header class="report-header">
+          <div>
+            <p class="eyebrow">Listing Report</p>
+            <h2 id="fullReportTitle">完整评分报告</h2>
+          </div>
+          <div class="report-header-actions">
+            <button id="exportPdfBtn" class="ghost-btn" type="button">导出PDF</button>
+            <button id="closeReportBtn" class="ghost-btn" type="button">关闭</button>
+          </div>
+        </header>
+
+        <section class="report-summary-card">
+          <div>
+            <span>综合总分</span>
+            <strong><b id="fullTotalScore">--</b>/100</strong>
+          </div>
+          <div>
+            <span>内部标准分</span>
+            <strong><b id="fullInternalScore">--</b>/100</strong>
+          </div>
+          <div>
+            <span>竞品竞争力分</span>
+            <strong><b id="fullCompetitiveScore">--</b>/100</strong>
+          </div>
+          <div class="report-summary-verdict">
+            <span>综合结论</span>
+            <strong id="fullVerdict">等待评分</strong>
+            <p id="fullVerdictText">生成评分后显示完整报告结论。</p>
+          </div>
+        </section>
+
+        <nav class="result-tabs" aria-label="完整报告切换">
+          <button class="tab-button active" data-tab="overview" type="button">概览</button>
+          <button class="tab-button" data-tab="details" type="button">详细评分</button>
+          <button class="tab-button" data-tab="compare" type="button">竞品对比</button>
+        </nav>
+
+        <div class="result-view active" data-panel="overview">
+          <section class="panel report-panel">
+            <h2>模块得分</h2>
+            <canvas id="radar" width="760" height="360"></canvas>
+            <div id="moduleBars" class="module-bars report-bars"></div>
+          </section>
+        </div>
+
+        <div class="result-view" data-panel="details">
+          <section class="panel report-panel">
+            <h2>评分原因</h2>
+            <div id="scoreReasons" class="score-reasons empty">生成评分后显示每个分数的原因和扣分点。</div>
+          </section>
+          <section class="panel report-panel">
+            <h2>详细评分数据</h2>
+            <div id="detailScores" class="detail-scores empty">生成评分后显示每个模块的细项数据。</div>
+          </section>
+          <section class="panel report-panel">
+            <h2>逐图分析</h2>
+            <div id="imageReviews" class="image-reviews empty">上传图片并评分后显示单张图片和图片文案分析。</div>
+          </section>
+        </div>
+
+        <div class="result-view" data-panel="compare">
+          <section class="panel report-panel">
+            <h2>竞品对比观察</h2>
+            <div id="compInsights" class="insights empty">填写竞品链接、上传竞品截图或粘贴竞品信息后显示对比结论。</div>
+          </section>
+          <section class="panel report-panel">
+            <h2>具体差异表</h2>
+            <div id="comparisonTable" class="comparison-table empty">生成评分后显示与竞品的具体差异。</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <template id="slotTemplate">
+      <article class="slot" draggable="true">
+        <button class="slot-remove" type="button" aria-label="删除素材">×</button>
+        <input type="file" accept="image/*" />
+        <div class="slot-preview">
+          <span class="slot-icon">+</span>
+          <img alt="" />
+        </div>
+        <div class="slot-meta">
+          <strong></strong>
+          <small></small>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
